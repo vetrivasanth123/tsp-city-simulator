@@ -1,3 +1,6 @@
+import csv
+
+from examples.reinforce.plot_learning_curve import plot_learning_curves
 from __future__ import annotations
 
 import argparse
@@ -68,11 +71,11 @@ def main():
     )
     parser.add_argument("--gamma", type=float, default=1.0)
     parser.add_argument(
-    "--log-interval",
-    type=int,
-    default=5,
-    help="Frequency of console logging and periodic policy evaluation.",
-)
+        "--log-interval",
+        type=int,
+        default=5,
+        help="Frequency of console logging and periodic policy evaluation.",
+    )
     args = parser.parse_args()
 
     # 1. Generate the instance using the existing project module.
@@ -130,6 +133,54 @@ def main():
         policy_type=args.policy,
         algorithm=args.algorithm,
     )
+    
+    # ============================================================
+    # SAVE RESULTS AND PLOT LEARNING CURVES
+    # ============================================================
+    
+    results_dir = PROJECT_ROOT / "results" / (
+        f"{args.algorithm}_{args.policy}_seed_{args.seed}"
+    )
+    
+    results_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Save training history.
+    training_csv = results_dir / "training_history.csv"
+    
+    with open(training_csv, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(
+            file,
+            fieldnames=list(training_history[0].keys()),
+        )
+        writer.writeheader()
+        writer.writerows(training_history)
+    
+    # Save evaluation history.
+    evaluation_csv = results_dir / "evaluation_history.csv"
+    
+    with open(evaluation_csv, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(
+            file,
+            fieldnames=list(evaluation_history[0].keys()),
+        )
+        writer.writeheader()
+        writer.writerows(evaluation_history)
+    
+    # Generate learning curves.
+    plot_learning_curves(
+        training_history=training_history,
+        evaluation_history=evaluation_history,
+        window=20,
+        save_path=str(results_dir / "learning_curves.png"),
+    )
+    
+    print("\nResults saved in:", results_dir)
+    print("Training history:", training_csv)
+    print("Evaluation history:", evaluation_csv)
+    
+    # ============================================================
+    # END RESULTS AND LEARNING CURVES
+    # ============================================================
 
     # 3. Display the final periodic evaluation result.
     if evaluation_history:
