@@ -21,6 +21,7 @@ from .value_function import (
     MLPValueFunction,
 )
 from .returns import calculate_returns
+from .evaluate import evaluate_policy
 
 
 def train_reinforce(
@@ -108,6 +109,9 @@ def train_reinforce(
     # END TEMPORARY DIAGNOSTIC  
     
     history: list[dict[str, int | float]] = []
+
+    # Stores evaluation results at periodic training checkpoints.
+    evaluation_history: list[dict[str, int | float]] = []
     
     print("\n========== TRAINING CONFIG DEBUG ==========")
     print(f"num_episodes : {config.num_episodes}")
@@ -250,6 +254,61 @@ def train_reinforce(
          
         history.append(episode_record)
 
+        # ============================================================
+        # PERIODIC POLICY EVALUATION
+        # ============================================================
+        
+        should_evaluate = (
+            episode % config.log_interval == 0
+            or episode == config.num_episodes
+        )
+        
+        if should_evaluate:
+        
+            # Use a separate environment so evaluation does not consume
+            # the training environment's random transition sequence.
+            eval_env = TSPEnv(
+                env.instance,
+                seed=config.seed + 1,
+            )
+        
+            # Preserve training's PyTorch random-number sequence.
+            training_rng_state = torch.random.get_rng_state()
+        
+            try:
+                evaluation = evaluate_policy(
+                    env=eval_env,
+                    policy=policy,
+                    start_city=start_city,
+                    num_episodes=config.eval_episodes,
+                    seed=config.seed + 1,
+                    gamma=config.gamma,
+                )
+            finally:
+                torch.random.set_rng_state(training_rng_state)
+        
+            evaluation_record: dict[str, int | float] = {
+                "episode": episode,
+                "mean_cost": float(evaluation["mean_cost"]),
+                "std_cost": float(evaluation["std_cost"]),
+                "mean_return": float(evaluation["mean_return"]),
+            }
+        
+            evaluation_history.append(evaluation_record)
+        
+            print(
+                f"\nEvaluation | "
+                f"Episode: {episode:4d}/{config.num_episodes} | "
+                f"Mean cost: {evaluation_record['mean_cost']:.4f} | "
+                f"Std cost: {evaluation_record['std_cost']:.4f} | "
+                f"Mean return: {evaluation_record['mean_return']:.4f}",
+                flush=True,
+            )
+        
+        # ============================================================
+        # END PERIODIC POLICY EVALUATION
+        # ============================================================
+        
         should_log = (
             episode % config.log_interval == 0
             or episode == 1
@@ -317,4 +376,4 @@ def train_reinforce(
     # END DIAGNOSTIC
     # ============================================================
 
-    return policy, history
+    return policy, history, evaluation_history
