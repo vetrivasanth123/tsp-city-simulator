@@ -19,7 +19,6 @@ import tsp.visualization as visualization
 
 from examples.reinforce.config import ReinforceConfig
 from examples.reinforce.train import train_reinforce
-from examples.reinforce.evaluate import evaluate_policy
 from examples.reinforce.returns import calculate_returns
 
 
@@ -68,6 +67,12 @@ def main():
         help="Learning rate for the state-value function (used only with baseline).",
     )
     parser.add_argument("--gamma", type=float, default=1.0)
+    parser.add_argument(
+    "--log-interval",
+    type=int,
+    default=5,
+    help="Frequency of console logging and periodic policy evaluation.",
+)
     args = parser.parse_args()
 
     # 1. Generate the instance using the existing project module.
@@ -113,12 +118,12 @@ def main():
         gamma=args.gamma,
         num_episodes=args.episodes,
         eval_episodes=args.eval_episodes,
-        log_interval=5,
+        log_interval=args.log_interval,
         seed=args.seed,
     )
 
     # 2. Train on the existing TSP environment.
-    policy, _ = train_reinforce(
+    policy, training_history, evaluation_history = train_reinforce(
         env=env,
         config=config,
         start_city=start_city,
@@ -126,20 +131,17 @@ def main():
         algorithm=args.algorithm,
     )
 
-    # 3. Evaluate the trained policy without updating its parameters.
-    evaluation = evaluate_policy(
-        env=env,
-        policy=policy,
-        start_city=start_city,
-        num_episodes=config.eval_episodes,
-        seed=config.seed,
-        gamma=config.gamma,
-    )
-
-    print("\nEvaluation results")
-    print("------------------")
-    print("Estimated J(theta):", evaluation["estimated_J_theta"])
+    # 3. Display the final periodic evaluation result.
+    if evaluation_history:
+        final_evaluation = evaluation_history[-1]
     
+        print("\nFinal evaluation results")
+        print("------------------------")
+        print("Evaluation episode:", final_evaluation["episode"])
+        print("Mean discounted cost:", final_evaluation["mean_cost"])
+        print("Std discounted cost:", final_evaluation["std_cost"])
+        print("Mean discounted return:", final_evaluation["mean_return"])
+        
 
     # 4. Generate one complete policy rollout for visualization.
     # This is one tour, not the mean evaluation result.
