@@ -1,7 +1,8 @@
+from __future__ import annotations
 import csv
 
 from examples.reinforce.plot_learning_curve import plot_learning_curves
-from __future__ import annotations
+
 
 import argparse
 import random
