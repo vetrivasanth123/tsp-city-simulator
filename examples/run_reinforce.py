@@ -1,8 +1,6 @@
 from __future__ import annotations
 import csv
 
-from examples.reinforce.plot_learning_curve import plot_learning_curves
-
 import argparse
 import random
 import sys
@@ -19,6 +17,7 @@ from tsp.instance import TSPInstance
 from tsp.env import TSPEnv
 from tsp.cost import transition_cost, city_internal_cost
 import tsp.visualization as visualization
+from examples.reinforce.plot_learning_curve import plot_learning_curves
 
 from examples.reinforce.config import ReinforceConfig
 from examples.reinforce.train import train_reinforce
