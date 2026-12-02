@@ -3,7 +3,6 @@ import csv
 
 from examples.reinforce.plot_learning_curve import plot_learning_curves
 
-
 import argparse
 import random
 import sys
