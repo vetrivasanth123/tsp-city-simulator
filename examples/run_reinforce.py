@@ -22,7 +22,7 @@ from examples.reinforce.plot_learning_curve import plot_learning_curves
 from examples.reinforce.config import ReinforceConfig
 from examples.reinforce.train import train_reinforce
 from examples.reinforce.returns import calculate_returns
-
+INSTANCE_SEED = 42
 
 def main():
     parser = argparse.ArgumentParser(
