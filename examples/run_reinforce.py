@@ -82,7 +82,7 @@ def main():
         width=args.width,
         height=args.height,
         n_cities=args.n_cities,
-        seed=args.seed,
+        seed=INSTANCE_SEED,
         user_nodes_per_city=args.user_nodes,
         city_shape=args.city_shape,
         city_radius=args.city_radius,
