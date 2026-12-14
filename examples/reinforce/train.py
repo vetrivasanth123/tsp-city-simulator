@@ -248,9 +248,11 @@ def train_reinforce(
             else 0.0
         )
         
-        # Original environment quantities.
+        # Original environment cost.
         total_cost = float(info["total_cost"])
-        total_reward = float(sum(original_rewards))
+        
+        # Sum of normalized step rewards used for policy training.
+        total_reward = float(sum(trajectory.rewards))
 
         episode_record: dict[str, int | float] = {
             "episode": episode,
@@ -352,11 +354,10 @@ def train_reinforce(
                 f"Policy: {policy_type:<6} | "
                 f"Episode {episode:4d}/{config.num_episodes} | "
                 f"Cost: {total_cost:9.4f} | "
-                f"Reward: {total_reward:9.4f} | "
+                f"Normalized Reward: {total_reward:9.4f} | "
                 f"Mean grad norm: {diagnostics['mean_gradient_norm']:9.4f} | "
                 f"Updates: {int(diagnostics['num_updates'])} | "
                 f"G0: {episode_return:9.4f} | "
-                f"Normalized G0: {normalized_episode_return:9.4f} | "
                 f"Entropy: {mean_entropy:.4f}"
                 + (
                     f" | Value MSE: "
@@ -382,7 +383,7 @@ def train_reinforce(
             f"Policy: {policy_type:<6} | "
             f"Episode {entry['episode']:4d}/{config.num_episodes} | "
             f"Cost: {entry['total_cost']:9.4f} | "
-            f"Reward: {entry['total_reward']:9.4f} | "
+            f"Normalized Reward: {entry['total_reward']:9.4f} | "
             f"Mean grad norm: {entry['mean_gradient_norm']:9.4f} | "
             f"Updates: {int(entry['num_updates'])} | "
             f"G0: {entry['episode_return']:9.4f} | "
