@@ -356,6 +356,7 @@ def train_reinforce(
                 f"Mean grad norm: {diagnostics['mean_gradient_norm']:9.4f} | "
                 f"Updates: {int(diagnostics['num_updates'])} | "
                 f"G0: {episode_return:9.4f} | "
+                f"Normalized G0: {normalized_episode_return:9.4f} | "
                 f"Entropy: {mean_entropy:.4f}"
                 + (
                     f" | Value MSE: "
