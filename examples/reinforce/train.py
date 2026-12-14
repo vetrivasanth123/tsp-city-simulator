@@ -219,20 +219,28 @@ def train_reinforce(
         # END ALGORITHM SELECTION
         # ============================================================
 
+       
         # ============================================================
-        # DIAGNOSTIC: EPISODE RETURN STATISTICS
+        # EPISODE RETURN AND COST STATISTICS
         # ============================================================
         
-        # Calculate original, unnormalized returns for reporting.
-        episode_returns = calculate_returns(
+        # Original, unnormalized returns for reporting.
+        original_returns = calculate_returns(
             original_rewards,
             config.gamma,
         )
         
-        if not episode_returns:
+        # Normalized returns used for training diagnostics.
+        normalized_returns = calculate_returns(
+            trajectory.rewards,
+            config.gamma,
+        )
+        
+        if not original_returns:
             raise RuntimeError("Training produced an empty episode.")
         
-        episode_return = float(episode_returns[0])
+        episode_return = float(original_returns[0])
+        normalized_episode_return = float(normalized_returns[0])
         
         mean_entropy = (
             float(np.mean(episode_entropies))
@@ -240,22 +248,9 @@ def train_reinforce(
             else 0.0
         )
         
-        # Preserve original environment cost and reward.
+        # Original environment quantities.
         total_cost = float(info["total_cost"])
         total_reward = float(sum(original_rewards))
-        
-        if not episode_returns:
-            raise RuntimeError("Training produced an empty episode.")
-        
-        episode_return = float(episode_returns[0])
-        
-        mean_entropy = (
-            float(np.mean(episode_entropies))
-            if episode_entropies
-            else 0.0
-        )
-        total_reward = episode_return
-        total_cost = -episode_return
 
         episode_record: dict[str, int | float] = {
             "episode": episode,
