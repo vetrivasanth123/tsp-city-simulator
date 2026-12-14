@@ -50,6 +50,17 @@ def train_reinforce(
     torch.manual_seed(config.seed)
 
     num_cities = env.instance.num_cities
+    if env.instance.width is None or env.instance.height is None:
+        raise ValueError(
+            "Grid-based reward normalization requires width and height."
+        )
+    
+    reward_scale = float(
+        np.hypot(env.instance.width, env.instance.height)
+    )
+    
+    if not np.isfinite(reward_scale) or reward_scale <= 0:
+        raise ValueError("Invalid reward normalization scale.")
 
     # Select the policy architecture without changing the training loop.
     if policy_type == "linear":
@@ -171,6 +182,15 @@ def train_reinforce(
 
             observation = next_observation
 
+        # Preserve original rewards for reporting and evaluation.
+        original_rewards = list(trajectory.rewards)
+        
+        # Normalize rewards only for policy-gradient training.
+        trajectory.rewards = [
+            reward / reward_scale
+            for reward in original_rewards
+        ]
+
         # ============================================================
         # SELECT THE POLICY UPDATE ALGORITHM
         # ============================================================
@@ -203,10 +223,26 @@ def train_reinforce(
         # DIAGNOSTIC: EPISODE RETURN STATISTICS
         # ============================================================
         
+        # Calculate original, unnormalized returns for reporting.
         episode_returns = calculate_returns(
-            trajectory.rewards,
+            original_rewards,
             config.gamma,
         )
+        
+        if not episode_returns:
+            raise RuntimeError("Training produced an empty episode.")
+        
+        episode_return = float(episode_returns[0])
+        
+        mean_entropy = (
+            float(np.mean(episode_entropies))
+            if episode_entropies
+            else 0.0
+        )
+        
+        # Preserve original environment cost and reward.
+        total_cost = float(info["total_cost"])
+        total_reward = float(sum(original_rewards))
         
         if not episode_returns:
             raise RuntimeError("Training produced an empty episode.")
