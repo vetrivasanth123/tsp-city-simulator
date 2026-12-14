@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
@@ -21,14 +20,6 @@ class TSPEnv(gym.Env):
         self.instance = instance
         self.simulator = TSPSimulator(instance, seed=seed)
         self.total_cost = 0.0
-        if instance.width is None or instance.height is None:
-            raise ValueError(
-                "Grid-based reward normalization requires width and height."
-            )
-        
-        self.reward_scale = math.sqrt(
-            instance.width**2 + instance.height**2
-        )
 
         n = instance.num_cities
 
@@ -84,7 +75,7 @@ class TSPEnv(gym.Env):
                 step_cost = 0.0
 
             self.total_cost += step_cost
-            reward = -step_cost / self.reward_scale
+            reward =-step_cost
 
             return (
                 self._observation(state),
@@ -117,7 +108,7 @@ class TSPEnv(gym.Env):
         step_cost = transition_step_cost + internal_step_cost
         
         self.total_cost += step_cost
-        reward = -step_cost / self.reward_scale
+        reward =-step_cost
 
         info = self._info(state)
         info["transition"] = state["transition_info"]
