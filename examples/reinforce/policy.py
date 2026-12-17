@@ -165,13 +165,7 @@ class SoftmaxPolicy(BaseSoftmaxPolicy):
 class MLPSoftmaxPolicy(BaseSoftmaxPolicy):
     """Instance-specific MLP policy using pickup-node coordinates."""
 
-    def __init__(
-        self,
-        num_cities: int,
-        pickup_node_locations,
-        start_city: int,
-        hidden_sizes: tuple[int, int] = (128, 64),
-    ):
+    def __init__(self, num_cities: int, pickup_node_locations,start_city: int,grid_width: float,grid_height: float, hidden_sizes: tuple[int, int] = (128, 64),):
         super().__init__(num_cities)
 
         if not 0 <= start_city < num_cities:
@@ -203,13 +197,26 @@ class MLPSoftmaxPolicy(BaseSoftmaxPolicy):
             )
 
         self.start_city = start_city
-
-        # Features:
-        # Current city one-hot: N
-        # Start city one-hot:   N
-        # Visited mask:         N
-        # Pickup coordinates:  2N
-        self.num_features = 5 * num_cities
+        # Validate grid dimensions.
+        if (
+            not np.isfinite(grid_width)
+            or not np.isfinite(grid_height)
+            or grid_width <= 0
+            or grid_height <= 0
+        ):
+            raise ValueError(
+                "grid_width and grid_height must be finite and positive."
+            )
+        
+        self.grid_width = float(grid_width)
+        self.grid_height = float(grid_height)
+        
+                # Features:
+                # Current city one-hot: N
+                # Start city one-hot:   N
+                # Visited mask:         N
+                # Pickup coordinates:  2N
+                self.num_features = 5 * num_cities
 
         # Store the original pickup-node coordinates as a model buffer.
         self.register_buffer(
@@ -254,7 +261,16 @@ class MLPSoftmaxPolicy(BaseSoftmaxPolicy):
         current_city_features = state_features[:self.num_cities]
         visited_mask = state_features[self.num_cities:]
 
-        pickup_coordinates = self.pickup_node_locations.reshape(-1)
+        # Normalize pickup-node coordinates using grid dimensions.
+        normalized_pickup_locations = torch.stack(
+            [
+                self.pickup_node_locations[:, 0] / self.grid_width,
+                self.pickup_node_locations[:, 1] / self.grid_height,
+            ],
+            dim=1,
+        )
+        
+        pickup_coordinates = normalized_pickup_locations.reshape(-1)
 
         features = torch.cat(
             [
