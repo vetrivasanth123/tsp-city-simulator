@@ -210,14 +210,14 @@ class MLPSoftmaxPolicy(BaseSoftmaxPolicy):
         
         self.grid_width = float(grid_width)
         self.grid_height = float(grid_height)
-        
-                # Features:
-                # Current city one-hot: N
-                # Start city one-hot:   N
-                # Visited mask:         N
-                # Pickup coordinates:  2N
-                self.num_features = 5 * num_cities
+        # Features:
+        # Current city one-hot: N
+        # Start city one-hot:   N
+        # Visited mask:         N
+        # Pickup coordinates:  2N
+        self.num_features = 5 * num_cities
 
+                
         # Store the original pickup-node coordinates as a model buffer.
         self.register_buffer(
             "pickup_node_locations",
