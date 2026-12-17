@@ -86,6 +86,8 @@ def train_reinforce(
                 pickup_node_locations=pickup_node_locations,
                 start_city=start_city,
                 hidden_sizes=(128, 64),
+                grid_width=env.instance.width,
+                grid_height=env.instance.height,
             )    
     # TEMPORARY DIAGNOSTIC: save initial policy parameters
     initial_policy_state = copy.deepcopy(policy.state_dict())
