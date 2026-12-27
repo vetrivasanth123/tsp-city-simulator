@@ -148,76 +148,76 @@ def objective(trial, args):
     print(f"Mean discounted return: {final_evaluation['mean_return']:.8f}")
 
     return objective_cost
+    
+def run_optuna(args):
+    """Run Optuna learning-rate optimization."""
 
-    def run_optuna(args):
-        """Run Optuna learning-rate optimization."""
-    
-        if args.policy_lr_min <= 0 or args.policy_lr_max <= args.policy_lr_min:
-            raise ValueError("Invalid policy learning-rate range.")
-    
-        if args.value_lr_min <= 0 or args.value_lr_max <= args.value_lr_min:
-            raise ValueError("Invalid value learning-rate range.")
-    
-        if args.trials < 1:
-            raise ValueError("--trials must be at least 1.")
-    
-        sampler = optuna.samplers.TPESampler(
-            seed=args.study_seed
-        )
-    
-        study = optuna.create_study(
-            direction="minimize",
-            sampler=sampler,
-            study_name=f"{args.algorithm}_{args.policy}_gamma_{args.gamma}",
-        )
-    
-        print("\n========== OPTUNA CONFIGURATION ==========")
-        print(f"Algorithm: {args.algorithm}")
-        print(f"Policy: {args.policy}")
-        print(f"Gamma: {args.gamma}")
-        print(f"Training episodes: {args.episodes}")
-        print(f"Evaluation episodes: {args.eval_episodes}")
-        print(f"Trials: {args.trials}")
-        print(f"Instance seed: {INSTANCE_SEED}")
-        print(f"Training seed: {args.seed}")
-        print("Tuned parameters: learning rates only")
-        print("==========================================\n")
-    
-        study.optimize(
-            lambda trial: objective(trial, args),
-            n_trials=args.trials,
-        )
-    
-        results_dir = (
-            PROJECT_ROOT
-            / "results"
-            / "optuna"
-            / f"{args.algorithm}_{args.policy}_gamma_{args.gamma}"
-        )
-        results_dir.mkdir(parents=True, exist_ok=True)
-    
-        trials_csv = results_dir / "optuna_trials.csv"
-        study.trials_dataframe().to_csv(trials_csv, index=False)
-    
-        best_params_file = results_dir / "best_learning_rates.txt"
-    
-        with open(best_params_file, "w", encoding="utf-8") as file:
-            file.write(f"Best discounted evaluation cost: {study.best_value}\n")
-            file.write(f"Gamma: {args.gamma}\n")
-            file.write(f"Algorithm: {args.algorithm}\n")
-            file.write(f"Policy: {args.policy}\n")
-            file.write(f"Best learning rates: {study.best_params}\n")
-    
-        print("\n========== OPTUNA BEST RESULT ==========")
-        print(f"Best discounted evaluation cost: {study.best_value:.8f}")
-    
-        for name, value in study.best_params.items():
-            print(f"{name}: {value:.10f}")
-    
-        print("\nResults saved:")
-        print(trials_csv)
-        print(best_params_file)
-        print("========================================\n")
+    if args.policy_lr_min <= 0 or args.policy_lr_max <= args.policy_lr_min:
+        raise ValueError("Invalid policy learning-rate range.")
+
+    if args.value_lr_min <= 0 or args.value_lr_max <= args.value_lr_min:
+        raise ValueError("Invalid value learning-rate range.")
+
+    if args.trials < 1:
+        raise ValueError("--trials must be at least 1.")
+
+    sampler = optuna.samplers.TPESampler(
+        seed=args.study_seed
+    )
+
+    study = optuna.create_study(
+        direction="minimize",
+        sampler=sampler,
+        study_name=f"{args.algorithm}_{args.policy}_gamma_{args.gamma}",
+    )
+
+    print("\n========== OPTUNA CONFIGURATION ==========")
+    print(f"Algorithm: {args.algorithm}")
+    print(f"Policy: {args.policy}")
+    print(f"Gamma: {args.gamma}")
+    print(f"Training episodes: {args.episodes}")
+    print(f"Evaluation episodes: {args.eval_episodes}")
+    print(f"Trials: {args.trials}")
+    print(f"Instance seed: {INSTANCE_SEED}")
+    print(f"Training seed: {args.seed}")
+    print("Tuned parameters: learning rates only")
+    print("==========================================\n")
+
+    study.optimize(
+        lambda trial: objective(trial, args),
+        n_trials=args.trials,
+    )
+
+    results_dir = (
+        PROJECT_ROOT
+        / "results"
+        / "optuna"
+        / f"{args.algorithm}_{args.policy}_gamma_{args.gamma}"
+    )
+    results_dir.mkdir(parents=True, exist_ok=True)
+
+    trials_csv = results_dir / "optuna_trials.csv"
+    study.trials_dataframe().to_csv(trials_csv, index=False)
+
+    best_params_file = results_dir / "best_learning_rates.txt"
+
+    with open(best_params_file, "w", encoding="utf-8") as file:
+        file.write(f"Best discounted evaluation cost: {study.best_value}\n")
+        file.write(f"Gamma: {args.gamma}\n")
+        file.write(f"Algorithm: {args.algorithm}\n")
+        file.write(f"Policy: {args.policy}\n")
+        file.write(f"Best learning rates: {study.best_params}\n")
+
+    print("\n========== OPTUNA BEST RESULT ==========")
+    print(f"Best discounted evaluation cost: {study.best_value:.8f}")
+
+    for name, value in study.best_params.items():
+        print(f"{name}: {value:.10f}")
+
+    print("\nResults saved:")
+    print(trials_csv)
+    print(best_params_file)
+    print("========================================\n")            
         
 if __name__ == "__main__":
     raise SystemExit(
