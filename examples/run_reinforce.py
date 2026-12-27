@@ -89,8 +89,23 @@ def main():
     if args.trials > 0:
         from examples.reinforce.optuna.tune_learning_rates import run_optuna
     
-        run_optuna(args)
-        return
+        print("\nStarting Optuna learning-rate optimization...")
+    
+        best_params = run_optuna(args)
+    
+        # Use the best learning rates found by Optuna.
+        args.learning_rate = best_params["learning_rate"]
+    
+        if args.algorithm == "reinforce-baseline":
+            args.value_learning_rate = best_params["value_learning_rate"]
+    
+        print("\n========== FINAL TRAINING WITH BEST LEARNING RATES ==========")
+        print("Best policy learning rate:", args.learning_rate)
+    
+        if args.algorithm == "reinforce-baseline":
+            print("Best value learning rate:", args.value_learning_rate)
+    
+        print("============================================================\n")
 
     # 1. Generate the instance using the existing project module.
     generator = CityLocationGenerator(
