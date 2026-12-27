@@ -149,16 +149,18 @@ def objective(trial, args):
 
     return objective_cost
 
+    def run_optuna(args):
+    """Run Optuna learning-rate optimization."""
+
     if args.policy_lr_min <= 0 or args.policy_lr_max <= args.policy_lr_min:
-        parser.error("Invalid policy learning-rate range.")
+        raise ValueError("Invalid policy learning-rate range.")
 
     if args.value_lr_min <= 0 or args.value_lr_max <= args.value_lr_min:
-        parser.error("Invalid value learning-rate range.")
+        raise ValueError("Invalid value learning-rate range.")
 
     if args.trials < 1:
-        parser.error("--trials must be at least 1.")
+        raise ValueError("--trials must be at least 1.")
 
-    # Create the Optuna study.
     sampler = optuna.samplers.TPESampler(
         seed=args.study_seed
     )
@@ -166,9 +168,7 @@ def objective(trial, args):
     study = optuna.create_study(
         direction="minimize",
         sampler=sampler,
-        study_name=(
-            f"{args.algorithm}_{args.policy}_gamma_{args.gamma}"
-        ),
+        study_name=f"{args.algorithm}_{args.policy}_gamma_{args.gamma}",
     )
 
     print("\n========== OPTUNA CONFIGURATION ==========")
@@ -188,7 +188,6 @@ def objective(trial, args):
         n_trials=args.trials,
     )
 
-    # Save results separately from the existing training results.
     results_dir = (
         PROJECT_ROOT
         / "results"
@@ -198,10 +197,7 @@ def objective(trial, args):
     results_dir.mkdir(parents=True, exist_ok=True)
 
     trials_csv = results_dir / "optuna_trials.csv"
-    study.trials_dataframe().to_csv(
-        trials_csv,
-        index=False,
-    )
+    study.trials_dataframe().to_csv(trials_csv, index=False)
 
     best_params_file = results_dir / "best_learning_rates.txt"
 
@@ -214,7 +210,7 @@ def objective(trial, args):
 
     print("\n========== OPTUNA BEST RESULT ==========")
     print(f"Best discounted evaluation cost: {study.best_value:.8f}")
-    print("Best learning rates:")
+
     for name, value in study.best_params.items():
         print(f"{name}: {value:.10f}")
 
@@ -222,8 +218,7 @@ def objective(trial, args):
     print(trials_csv)
     print(best_params_file)
     print("========================================\n")
-
-
+    
 if __name__ == "__main__":
     raise SystemExit(
         "Run Optuna through examples/run_reinforce.py"
