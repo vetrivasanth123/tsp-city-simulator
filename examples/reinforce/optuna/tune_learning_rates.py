@@ -149,54 +149,6 @@ def objective(trial, args):
 
     return objective_cost
 
-
-def main():
-    parser = argparse.ArgumentParser(
-        description="Tune REINFORCE learning rates using Optuna."
-    )
-
-    # TSP instance settings.
-    parser.add_argument("--width", type=float, required=True)
-    parser.add_argument("--height", type=float, required=True)
-    parser.add_argument("--n-cities", type=int, required=True)
-    parser.add_argument("--city-shape", choices=[
-        "circle", "square", "rectangle"
-    ], required=True)
-    parser.add_argument("--user-nodes", type=int, required=True)
-
-    parser.add_argument("--city-radius", type=float)
-    parser.add_argument("--city-size", type=float)
-    parser.add_argument("--city-width", type=float)
-    parser.add_argument("--city-height", type=float)
-
-    # Fixed training configuration.
-    parser.add_argument(
-        "--policy",
-        choices=["linear", "mlp"],
-        default="mlp",
-    )
-    parser.add_argument(
-        "--algorithm",
-        choices=["reinforce", "reinforce-baseline"],
-        default="reinforce-baseline",
-    )
-    parser.add_argument("--episodes", type=int, default=1700)
-    parser.add_argument("--eval-episodes", type=int, default=5)
-    parser.add_argument("--gamma", type=float, default=0.99)
-    parser.add_argument("--seed", type=int, default=42)
-
-    # Optuna settings.
-    parser.add_argument("--trials", type=int, default=30)
-    parser.add_argument("--study-seed", type=int, default=42)
-
-    # Learning-rate search ranges.
-    parser.add_argument("--policy-lr-min", type=float, default=1e-5)
-    parser.add_argument("--policy-lr-max", type=float, default=1e-2)
-    parser.add_argument("--value-lr-min", type=float, default=1e-5)
-    parser.add_argument("--value-lr-max", type=float, default=1e-1)
-
-    args = parser.parse_args()
-
     if args.policy_lr_min <= 0 or args.policy_lr_max <= args.policy_lr_min:
         parser.error("Invalid policy learning-rate range.")
 
@@ -273,5 +225,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
-
+    raise SystemExit(
+        "Run Optuna through examples/run_reinforce.py"
+    )
