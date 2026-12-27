@@ -217,7 +217,9 @@ def run_optuna(args):
     print("\nResults saved:")
     print(trials_csv)
     print(best_params_file)
-    print("========================================\n")            
+    print("========================================\n")  
+    
+    return study.best_params
         
 if __name__ == "__main__":
     raise SystemExit(
