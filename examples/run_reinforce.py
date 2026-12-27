@@ -81,7 +81,7 @@ def main():
     
     # Learning-rate search ranges
     parser.add_argument("--policy-lr-min", type=float, default=1e-5)
-    parser.add_argument("--policy-lr-max", type=float, default=1e-2)
+    parser.add_argument("--policy-lr-max", type=float, default=1e-1)
     parser.add_argument("--value-lr-min", type=float, default=1e-5)
     parser.add_argument("--value-lr-max", type=float, default=1e-1)
     args = parser.parse_args()
