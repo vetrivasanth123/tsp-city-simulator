@@ -75,7 +75,22 @@ def main():
         default=5,
         help="Frequency of console logging and periodic policy evaluation.",
     )
+    # Optuna settings
+    parser.add_argument("--trials", type=int, default=0)
+    parser.add_argument("--study-seed", type=int, default=42)
+    
+    # Learning-rate search ranges
+    parser.add_argument("--policy-lr-min", type=float, default=1e-5)
+    parser.add_argument("--policy-lr-max", type=float, default=1e-2)
+    parser.add_argument("--value-lr-min", type=float, default=1e-5)
+    parser.add_argument("--value-lr-max", type=float, default=1e-1)
     args = parser.parse_args()
+    
+    if args.trials > 0:
+        from examples.reinforce.optuna.tune_learning_rates import run_optuna
+    
+        run_optuna(args)
+        return
 
     # 1. Generate the instance using the existing project module.
     generator = CityLocationGenerator(
