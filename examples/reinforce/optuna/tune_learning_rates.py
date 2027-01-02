@@ -186,8 +186,8 @@ def run_optuna(args):
     study.optimize(
         lambda trial: objective(trial, args),
         n_trials=args.trials,
+        catch=(FloatingPointError,),
     )
-
     results_dir = (
         PROJECT_ROOT
         / "results"
